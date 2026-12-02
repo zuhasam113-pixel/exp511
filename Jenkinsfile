@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'zuhasam/exp5dev'
+        DOCKER_IMAGE = 'zuhasam/demobook'
         DOCKER_CREDENTIALS = 'dockerhub_credentials'
     }
 
