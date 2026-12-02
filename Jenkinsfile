@@ -1,69 +1,99 @@
-
-
-pipeline {
-    agent any
-
-    stages {
-
-        stage('Build') {
-            steps {
-                echo 'Building the project...'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                echo 'Testing the project...'
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                echo 'Deploying the project...'
-            }
-        }
-    }
-
-    post {
-
-        success {
-            emailext(
-                subject: "BUILD SUCCESS: ${env.JOB_NAME}",
-                body: """
-                Hello Team,
-
-                The project build was successful!
-
-                Project: ${env.JOB_NAME}
-                Build Number: ${env.BUILD_NUMBER}
-                Status: SUCCESS
-
-                Regards,
-                Jenkins Automation Server
-                """,
-                to: 'zuhasam113@gmail.com'
-            )
-        }
-
-        failure {
-            emailext(
-                subject: "BUILD FAILED: ${env.JOB_NAME}",
-                body: """
-                Hello Team,
-
-                The project build has failed.
-
-                Project: ${env.JOB_NAME}
-                Build Number: ${env.BUILD_NUMBER}
-                Status: FAILURE
-
-                Please check the Jenkins console output.
-
-                Regards,
-                Jenkins Automation Server
-                """,
-                to: 'zuhasam113@gmail.com'
-            )
-        }
-    }
+pipeline { 
+agent any 
+environment { 
+DOCKER_IMAGE = 'zuhasam/exp5dev' 
+DOCKER_CREDENTIALS = 'dockerhub_credentials' 
+} 
+stages { 
+stage('Checkout') { 
+steps { 
+git branch: 'main', 
+url: 'pipeline { 
+agent any 
+environment { 
+DOCKER_IMAGE = 'zuhasam/exp5dev' 
+DOCKER_CREDENTIALS = 'dockerhub_credentials' 
+} 
+stages { 
+stage('Checkout') { 
+steps { 
+git branch: 'main', 
+url: 'https://github.com/zuhasam113-pixel/exp511.git' 
+} 
+} 
+stage('Build Application') { 
+steps { 
+echo 'Building the application...' 
+bat 'dir' 
+} 
+} 
+stage('Build Docker Image') { 
+steps { 
+bat 'docker build -t %DOCKER_IMAGE%:latest .' 
+} 
+} 
+stage('Push Docker Image') { 
+steps { 
+withCredentials([ 
+usernamePassword( 
+credentialsId: 'dockerhub_credentials', 
+usernameVariable: 'DOCKER_USER', 
+passwordVariable: 'DOCKER_PASS' 
+) 
+]) { 
+bat 'docker login -u %DOCKER_USER% -p 
+%DOCKER_PASS%' 
+bat 'docker push %DOCKER_IMAGE%:latest' 
+bat 'docker logout' 
+} 
+} 
+} 
+} 
+post { 
+success { 
+echo 'Pipeline executed successfully!' 
+} 
+failure { 
+echo 'Pipeline execution failed!' 
+} 
+} 
+}' 
+} 
+} 
+stage('Build Application') { 
+steps { 
+echo 'Building the application...' 
+bat 'dir' 
+} 
+} 
+stage('Build Docker Image') { 
+steps { 
+bat 'docker build -t %DOCKER_IMAGE%:latest .' 
+} 
+} 
+stage('Push Docker Image') { 
+steps { 
+withCredentials([ 
+usernamePassword( 
+credentialsId: 'dockerhub_credentials', 
+usernameVariable: 'DOCKER_USER', 
+passwordVariable: 'DOCKER_PASS' 
+) 
+]) { 
+bat 'docker login -u %DOCKER_USER% -p 
+%DOCKER_PASS%' 
+bat 'docker push %DOCKER_IMAGE%:latest' 
+bat 'docker logout' 
+} 
+} 
+} 
+} 
+post { 
+success { 
+echo 'Pipeline executed successfully!' 
+} 
+failure { 
+echo 'Pipeline execution failed!' 
+} 
+} 
 }
